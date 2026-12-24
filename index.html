@@ -1832,7 +1832,7 @@ const Ink = {
   },
   /* (x, y, w, h) 안에 들어가는 그림 fn 을 먹선으로 그린다. own 이 있으면 그 물건에 그림을 맡겨 두고 every 장면에 한 번만 다시 그린다 */
   draw(g, x, y, w, h, fn, o = {}) {
-    const m = g.getTransform(), S = m.a; if (!this.level || this.on || m.b || m.c || S <= 0 || m.d !== S) { fn(g); return; }
+    const m = g.getTransform(), S = m.a; if (!this.level || this.on || m.b || m.c || S <= 0 || m.d !== S) { g.save(); fn(g); g.restore(); return; }
     const X = Math.floor(m.e + x * S) - 4, Y = Math.floor(m.f + y * S) - 4, W = Math.ceil(w * S) + 8, H = Math.ceil(h * S) + 8, cv = g.canvas; if (X > cv.width || Y > cv.height || X + W < 0 || Y + H < 0) return;
     const ev = o.every || this.every; let q = null; if (o.own) { q = o.own.inkq || (o.own.inkq = { cv: document.createElement('canvas'), ph: Math.random() * 60 | 0 }); if (q.S === S && q.W === W && q.H === H && q.lv === this.level && q.f >= this.frame - ev && (this.frame + q.ph) % ev) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(q.cv, 0, 0, W, H, X, Y, W, H); g.restore(); return; } }
     const A = this.pad(0, W, H), a = A.getContext('2d'); a.setTransform(1, 0, 0, 1, 0, 0); a.globalAlpha = 1; a.globalCompositeOperation = 'source-over'; a.clearRect(0, 0, W + 2, H + 2); a.save(); a.setTransform(S, 0, 0, S, m.e - X, m.f - Y); this.on = a; this.lits.length = 0; try { fn(a); } finally { this.on = null; } a.restore();
@@ -1841,7 +1841,7 @@ const Ink = {
   },
   /* 움직이지 않는 것은 한 번만 그려 둔다 */
   still(g, own, key, x, y, w, h, fn, o = {}) {
-    const m = g.getTransform(), S = m.a; if (!this.level || this.on || m.b || m.c || S <= 0 || m.d !== S) { fn(g); return; }
+    const m = g.getTransform(), S = m.a; if (!this.level || this.on || m.b || m.c || S <= 0 || m.d !== S) { g.save(); fn(g); g.restore(); return; }
     const all = own.inks || (own.inks = {}); let q = all[key]; const W = Math.ceil(w * S) + 8, H = Math.ceil(h * S) + 8;
     if (!q || Math.abs(S / q.S - 1) > 0.3 || q.level !== this.level) { const A = this.pad(0, W, H), a = A.getContext('2d'); a.setTransform(1, 0, 0, 1, 0, 0); a.globalAlpha = 1; a.globalCompositeOperation = 'source-over'; a.clearRect(0, 0, W + 2, H + 2); a.save(); a.setTransform(S, 0, 0, S, 4 - x * S, 4 - y * S); this.on = a; this.lits.length = 0; try { fn(a); } finally { this.on = null; } a.restore(); const L = o.light || { x: x + w * 0.2, y: y - h }, B = this.finish(A, S, W, H, (L.x - x) * S - w * S / 2, (L.y - y) * S - h * S / 2, o), cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').drawImage(B, 0, 0, W, H, 0, 0, W, H); q = all[key] = { S, cv, level: this.level }; }
     const r = S / q.S; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); if (r === 1) g.drawImage(q.cv, Math.round(m.e + x * S) - 4, Math.round(m.f + y * S) - 4); else g.drawImage(q.cv, m.e + x * S - 4 * r, m.f + y * S - 4 * r, q.cv.width * r, q.cv.height * r); g.restore();
